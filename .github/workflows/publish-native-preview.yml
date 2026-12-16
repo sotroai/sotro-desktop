@@ -1,0 +1,30 @@
+name: Publish Sotro Native Preview
+on:
+  push:
+    branches: ['release/native-preview-0adc42f2']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish the Apple Silicon preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dmg=Sotro-Native-Preview-arm64.dmg
+          echo "5773a5a10dd32fd05a7bec45803c0cfc141d19fe9c18d994b808f3a44b1195a6  $dmg" > "$dmg.sha256"
+          sha256sum --check "$dmg.sha256"
+          gh release create 'native-preview-0.1.0-0adc42f2' "$dmg" "$dmg.sha256" \
+            --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title 'Sotro Native Preview 0.1.0 · Apple Silicon' \
+            --notes 'Standalone GPUI Quick Ask for Apple Silicon, macOS 14 or later. Drag Sotro Native Preview to Applications. It runs alongside Sotro for Mac. Use Shift–Command–J to show the window and Escape to hide it.
+
+          Sign in with a device code. Send posts directly to your personal Sotro DM. You can attach clipboard text. No ambient capture.
+
+          Ad hoc signed and not notarized. Gatekeeper may block first launch. Verify the SHA-256 checksum before opening. Built from 0adc42f2.'
